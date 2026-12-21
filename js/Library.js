@@ -76,7 +76,7 @@ function Library({ tracks, activeId, onSelect, filter, setFilter }) {
               <th style={{width:150}}>Label</th>
               <th style={{width:140}}>Source</th>
               <th style={{width:170}}>Mood</th>
-              <th style={{width:60}} className="num">BPM</th>
+              <th style={{width:60}} className="num">BPM · Key</th>
               <th style={{width:90}} className="num">Heard</th>
             </tr>
           </thead>
@@ -102,7 +102,7 @@ function Library({ tracks, activeId, onSelect, filter, setFilter }) {
                     <span className="src-tag"><span className="g">{src?.glyph}</span>{src?.label}</span>
                   </td>
                   <td className="moods">{(t.mood||'').replace(/,/g,' · ')}</td>
-                  <td className="num">{t.bpm ?? '—'}</td>
+                  <td className="num">{t.bpm ?? '—'}{t.key ? ' · ' + t.key : ''}</td>
                   <td className="num" style={{fontSize:11,color:'var(--ink-3)'}}>{formatDate(t.dateHeard)}</td>
                 </tr>
               );

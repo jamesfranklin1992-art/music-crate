@@ -1,6 +1,6 @@
 // Drawer.jsx — track detail drawer
 
-function Drawer({ track, onClose, onToggleOwned, onUpdateTrack }) {
+function Drawer({ track, onClose, onToggleOwned, onUpdateTrack, tracks, onSelect, onLog }) {
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft]     = React.useState(null);
   const [saving, setSaving]   = React.useState(false);
@@ -258,6 +258,11 @@ function Drawer({ track, onClose, onToggleOwned, onUpdateTrack }) {
               <button className="btn ghost" onClick={handleCancel} disabled={saving}>Cancel</button>
             </div>
           )}
+
+          <div className="section-h" style={{marginTop:24}}>Mix matches<span className="mini">CAMELOT · BPM</span></div>
+          <window.Matches key={'m'+track.id} track={track} tracks={tracks} onSelect={onSelect} />
+          <div className="section-h" style={{marginTop:24}}>Discover<span className="mini">COSINE.CLUB</span></div>
+          <window.Cosine key={'c'+track.id} track={track} onLog={onLog} />
 
           {/* Search links */}
           <div className="section-h" style={{marginTop:24}}>Search</div>

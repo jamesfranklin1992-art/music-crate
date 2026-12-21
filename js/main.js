@@ -223,7 +223,7 @@ React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap
         onAddTrack: handleAddTrackToPlaylist,
         onRemoveTrack: handleRemoveTrackFromPlaylist,
       }),
-      React.createElement(window.Drawer, { track: active, onClose: () => setActiveId(null), onToggleOwned: handleToggleOwned, onUpdateTrack: handleUpdateTrack }),
+      React.createElement(window.Drawer, { track: active, onClose: () => setActiveId(null), onToggleOwned: handleToggleOwned, onUpdateTrack: handleUpdateTrack, tracks, onSelect: setActiveId, onLog: handleLog }),
       React.createElement('div', { className: 'tweaks ' + (tweaksOpen ? 'on' : '') },
         React.createElement('div', { className: 'tweaks-head' },
           React.createElement('span', null, 'Tweaks'),
