@@ -73,8 +73,7 @@
     );
   }
 
-  const API = 'https://cosine.club/api/v1';
-  const STORE = 'crate:cosineKey';
+  localStorage.removeItem('crate:cosineKey'); // the key now lives in Supabase
   const asList = j => [j, j?.data, j?.results, j?.tracks, j?.data?.results, j?.data?.tracks, j?.data?.similar_tracks].find(Array.isArray) || [];
   const nameOf = r => ({
     title: r.track || r.title || r.name || '',
@@ -85,22 +84,19 @@
   function Cosine({ track, onLog }) {
     const [state, setState] = useState({});
 
-    async function get(path, token) {
-      const res = await fetch(API + path, { headers: { Authorization: 'Bearer ' + token } });
-      if (res.status === 401) { localStorage.removeItem(STORE); throw new Error('API key rejected. Try again.'); }
-      if (!res.ok) throw new Error('cosine.club returned error ' + res.status);
-      return res.json();
+    async function get(path) {
+      const { data, error } = await window._supabase.functions.invoke('cosine', { body: { path } });
+      if (!error) return data;
+      const info = await error.context?.json?.().catch(() => null);
+      throw new Error(info?.error || error.message);
     }
 
     async function find() {
-      const token = localStorage.getItem(STORE) || (window.prompt('Paste your cosine.club API key') || '').trim();
-      if (!token) return;
-      localStorage.setItem(STORE, token); // stays in this browser, never in your code
       setState({ msg: 'Searching…' });
       try {
-        const hit = asList(await get('/search?q=' + encodeURIComponent(track.artist + ' - ' + track.title), token))[0];
+        const hit = asList(await get('/search?q=' + encodeURIComponent(track.artist + ' - ' + track.title)))[0];
         if (!hit) return setState({ msg: 'Track not found on cosine.club.' });
-        const found = asList(await get('/tracks/' + hit.id + '/similar?limit=10', token));
+        const found = asList(await get('/tracks/' + hit.id + '/similar?limit=10'));
         setState({ seed: nameOf(hit), list: found.map(nameOf), msg: found.length ? '' : 'No similar tracks returned.' });
       } catch (e) {
         console.error('[Crate] cosine.club:', e);
