@@ -38,11 +38,8 @@ useEffect(() => {
   lookupRef.current = setTimeout(async () => {
     try {
       const query = encodeURIComponent(`${title} ${artist}`);
-      const res = await fetch(
-        `https://api.discogs.com/database/search?q=${query}&type=release&per_page=1`,
-        { headers: { 'User-Agent': 'CrateApp/1.0', 'Authorization': 'Discogs token=LetcheUbtOhLuqncYBHqVKXScpdZfIQIxRJLTnKs' } }
-      );
-      const data = await res.json();
+      const { data, error } = await window._supabase.functions.invoke('cosine', { body: { discogs: `${title} ${artist}` } });
+      if (error) throw error;
       const result = data.results?.[0];
       if (result) {
         const year = result.year || null;
