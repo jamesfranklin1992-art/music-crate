@@ -1,14 +1,16 @@
 // Drawer.jsx — track detail drawer
 
-function Drawer({ track, onClose, onToggleOwned, onUpdateTrack, tracks, onSelect, onLog }) {
+function Drawer({ track, onClose, onToggleOwned, onUpdateTrack, tracks, onSelect, onLog, onDelete }) {
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft]     = React.useState(null);
   const [saving, setSaving]   = React.useState(false);
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
 
   // Reset edit state whenever a different track is opened
   React.useEffect(() => {
     setEditing(false);
     setDraft(null);
+    setConfirmDelete(false);
   }, [track?.id]);
 
   if (!track) {
@@ -258,6 +260,17 @@ function Drawer({ track, onClose, onToggleOwned, onUpdateTrack, tracks, onSelect
               <button className="btn ghost" onClick={handleCancel} disabled={saving}>Cancel</button>
             </div>
           )}
+
+          <div style={{marginTop:24}}>
+            {confirmDelete ? (
+              <span>Remove this track for good?{' '}
+                <button className="btn sm" onClick={() => onDelete(track.id)}>Yes, remove</button>{' '}
+                <button className="btn sm ghost" onClick={() => setConfirmDelete(false)}>Keep</button>
+              </span>
+            ) : (
+              <button className="btn sm ghost" onClick={() => setConfirmDelete(true)}>Remove from Crate</button>
+            )}
+          </div>
 
           <div className="section-h" style={{marginTop:24}}>Mix matches<span className="mini">CAMELOT · BPM</span></div>
           <window.Matches key={'m'+track.id} track={track} tracks={tracks} onSelect={onSelect} />

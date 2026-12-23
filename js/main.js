@@ -89,6 +89,22 @@ function App() {
     window.TRACKS = window.TRACKS.map(t => t.id === updated.id ? updated : t);
   };
 
+  const handleDeleteTrack = async (id) => {
+    // .select() returns the deleted row, so a blocked delete (signed out) is noticed
+    const { data, error } = await window._supabase.from('tracks').delete().eq('id', id).select();
+    if (error || !data || data.length === 0) {
+      console.error('[Crate] Delete failed:', error || 'no rows deleted (are you signed in?)');
+      setToast('⚠ Delete failed. Are you signed in?');
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+    setTracks(ts => ts.filter(t => t.id !== id));
+    window.TRACKS = (window.TRACKS || []).filter(t => t.id !== id);
+    setActiveId(null);
+    setToast('Removed from Crate');
+    setTimeout(() => setToast(null), 2400);
+  };
+
   const handleLog = async (newTrack) => {
     setTracks(ts => [newTrack, ...ts]);
     setToast('Logged · ' + newTrack.title);
@@ -223,7 +239,7 @@ React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap
         onAddTrack: handleAddTrackToPlaylist,
         onRemoveTrack: handleRemoveTrackFromPlaylist,
       }),
-      React.createElement(window.Drawer, { track: active, onClose: () => setActiveId(null), onToggleOwned: handleToggleOwned, onUpdateTrack: handleUpdateTrack, tracks, onSelect: setActiveId, onLog: handleLog }),
+      React.createElement(window.Drawer, { track: active, onClose: () => setActiveId(null), onToggleOwned: handleToggleOwned, onUpdateTrack: handleUpdateTrack, tracks, onSelect: setActiveId, onLog: handleLog, onDelete: handleDeleteTrack }),
       React.createElement('div', { className: 'tweaks ' + (tweaksOpen ? 'on' : '') },
         React.createElement('div', { className: 'tweaks-head' },
           React.createElement('span', null, 'Tweaks'),
